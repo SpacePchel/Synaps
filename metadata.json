@@ -1,0 +1,8 @@
+{
+  "name": "ScienceConnect",
+  "description": "A networking application for scientists to connect, collaborate, and date.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
