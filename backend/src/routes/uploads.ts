@@ -1,6 +1,6 @@
 ﻿import { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
-import { createAvatarUploadUrl } from "../utils/s3";
+import { createAvatarUploadUrl } from "../utils/s3.js";
 
 const avatarSchema = z.object({
   filename: z.string().min(1),

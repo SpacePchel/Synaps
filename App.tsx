@@ -1,8 +1,7 @@
 ﻿
-import React, { useState } from 'react';
-import { AppScreen, MainTab, User } from './types';
-import { Button } from './components/ui/Button';
-import { Input } from './components/ui/Input';
+import { useState } from 'react';
+import { AppScreen, MainTab, User, Message } from './types';
+import { demoAvatar } from './components/ui/demoAvatar';
 import { RegistrationFlow } from './components/auth/RegistrationFlow';
 import { TutorialView } from './components/auth/TutorialView';
 import { BasicRegister } from './components/auth/BasicRegister';
@@ -13,12 +12,12 @@ import { ProfileView } from './components/main/ProfileView';
 import { Home, MessageCircle, Lightbulb, User as UserIcon, X } from 'lucide-react';
 
 // Landing Page Component
-const LandingPage = ({ onLogin, onRegister }: { onLogin: () => void, onRegister: () => void }) => (
+const LandingPage = ({ onLogin, onRegister, onDemo }: { onDemo: () => void, onLogin: () => void, onRegister: () => void }) => (
   <div
     className="min-h-screen relative overflow-hidden flex flex-col justify-end"
     style={{
       backgroundImage:
-        "linear-gradient(180deg, rgba(9, 13, 58, 0.10) 0%, rgba(9, 13, 58, 0.28) 100%), url('/login_bg.png')",
+        "linear-gradient(180deg, rgba(9, 13, 58, 0.10) 0%, rgba(9, 13, 58, 0.28) 100%), url('./login_bg.png')",
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -27,28 +26,16 @@ const LandingPage = ({ onLogin, onRegister }: { onLogin: () => void, onRegister:
   >
     <div className="relative z-10 px-4 pb-16 w-full max-w-md mx-auto">
       <div className="bg-white rounded-[20px] p-4 mb-6 shadow-[0_16px_40px_rgba(3,6,30,0.22)]">
-        <h1 className="text-[34px] leading-[1.02] tracking-[-0.02em] font-medium text-black [font-family:'SF_Pro_Display',sans-serif]">
-          {'\u041d\u0430\u0443\u043a\u0430'}
-          <span className="inline-flex align-middle mx-2 w-10 h-10 rounded-full overflow-hidden relative top-[-2px]">
-            <img
-              src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=120&q=80"
-              className="w-full h-full object-cover"
-              alt="Science"
-            />
-          </span>
-          <span className="text-[#52638a] font-medium">{'\u043d\u0430\u0447\u0438\u043d\u0430\u0435\u0442\u0441\u044f'}</span>
+        <h1 className="text-[clamp(22px,8.25vw,34px)] leading-[1.22] tracking-[-0.02em] font-medium text-black [font-family:'SF_Pro_Display',sans-serif]">
+          Наука <span className="welcome-emoji" aria-hidden="true">🔬</span> <span className="text-[#52638a]">начинается</span>
           <br />
-          {'\u0441 \u043a\u043e\u043d\u0442\u0430\u043a\u0442\u0430'}
-          <span className="inline-flex align-middle mx-2 w-10 h-10 rounded-full overflow-hidden relative top-[-2px]">
-            <img
-              src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=120&q=80"
-              className="w-full h-full object-cover"
-              alt="Handshake"
-            />
-          </span>
+          с контакта <span className="welcome-emoji" aria-hidden="true">🧬</span>
         </h1>
       </div>
       <div className="space-y-2.5">
+        <button onClick={onDemo} className="w-full h-12 bg-white text-slate-900 rounded-xl font-semibold">
+          Открыть демо
+        </button>
         <button
           onClick={onLogin}
           className="w-full h-12 bg-[#ff5500] hover:bg-[#ea4f00] active:scale-[0.99] transition-all text-white text-[16px] font-semibold rounded-xl [font-family:'SF_Pro_Display',sans-serif]"
@@ -62,15 +49,16 @@ const LandingPage = ({ onLogin, onRegister }: { onLogin: () => void, onRegister:
           {'\u042f \u0437\u0434\u0435\u0441\u044c \u0432\u043f\u0435\u0440\u0432\u044b\u0435'}
         </button>
       </div>
+      <p className="mt-4 text-center text-sm text-white">Учебные профили · Данные остаются в браузере</p>
     </div>
   </div>
 );
 
 // Login Page
-const LoginPage = ({ onBack, onLoginSuccess }: { onBack: () => void, onLoginSuccess: () => void }) => {
+const LoginPage = ({ onBack, onRegister, onLoginSuccess }: { onBack: () => void, onRegister: () => void, onLoginSuccess: () => void }) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
-  const [emailOrPhone, setEmailOrPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [emailOrPhone, setEmailOrPhone] = useState('demo@example.test');
+  const [password, setPassword] = useState('demo');
   const [showLoginErrorFlash, setShowLoginErrorFlash] = useState(false);
 
   const handleLogin = () => {
@@ -90,7 +78,7 @@ const LoginPage = ({ onBack, onLoginSuccess }: { onBack: () => void, onLoginSucc
   <div
     className="min-h-screen p-7 flex flex-col justify-center relative overflow-hidden"
     style={{
-      backgroundImage: "url('/login2_bg.png')",
+      backgroundImage: "url('./login2_bg.png')",
       backgroundSize: 'cover',
       backgroundPosition: 'center',
       backgroundRepeat: 'no-repeat',
@@ -108,7 +96,7 @@ const LoginPage = ({ onBack, onLoginSuccess }: { onBack: () => void, onLoginSucc
         ВХОД
       </h2>
       <p className="text-center text-[#4e5a70] text-[14px] mt-3 mb-6">
-        Введите почту или телефон для входа
+        Демо · используйте вымышленные данные
       </p>
 
       <div className="space-y-2">
@@ -137,7 +125,7 @@ const LoginPage = ({ onBack, onLoginSuccess }: { onBack: () => void, onLoginSucc
             aria-label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
           >
             <img
-              src={isPasswordVisible ? '/активен%20глаз.png' : '/скрыт%20глаз.png'}
+              src={isPasswordVisible ? './активен%20глаз.png' : './скрыт%20глаз.png'}
               alt=""
               className="w-5 h-5 object-contain"
             />
@@ -145,74 +133,37 @@ const LoginPage = ({ onBack, onLoginSuccess }: { onBack: () => void, onLoginSucc
         </div>
       </div>
 
-      <div className="flex justify-between items-center text-[14px] mt-4 mb-5 text-[#4d5566]">
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input type="checkbox" className="w-4 h-4 accent-orange-600" />
-          Запомнить меня
-        </label>
-        <button className="text-[#2f4369] font-semibold">Забыли пароль?</button>
-      </div>
-
       <button
         onClick={handleLogin}
-        className="w-full h-12 rounded-[10px] bg-[#ff5500] hover:bg-[#ea4f00] active:scale-[0.99] transition-all text-white text-[18px] font-semibold"
+        className="mt-5 w-full h-12 rounded-[10px] bg-[#ff5500] hover:bg-[#ea4f00] active:scale-[0.99] transition-all text-white text-[18px] font-semibold"
       >
         Войти
       </button>
 
-      <div className="flex gap-4 mt-6">
-        <button className="flex-1 h-11 rounded-[10px] bg-[#f8f8f9] border border-[#dfe3ea] flex items-center justify-center">
-          <span className="w-8 h-8 rounded-full bg-[#f7441f] text-white font-semibold text-[30px] leading-[32px] text-center">Я</span>
-        </button>
-        <button className="flex-1 h-11 rounded-[10px] bg-[#f8f8f9] border border-[#dfe3ea] flex items-center justify-center">
-          <span className="w-8 h-8 rounded-full bg-[#4e72df] text-white font-semibold text-[20px] leading-[32px] text-center">vk</span>
-        </button>
-      </div>
-
       <div className="mt-4 text-center text-[14px] text-[#4e5565]">
         <span>Нет аккаунта? </span>
-        <button className="text-[#2f4369] font-semibold">Регистрация</button>
+        <button onClick={onRegister} className="text-[#2f4369] font-semibold">Регистрация</button>
       </div>
     </div>
   </div>
 );
 };
 
-const CommunityView = () => {
-    const [view, setView] = useState<'posts' | 'events'>('events');
+const CommunityView = () => (
+  <div className="min-h-full bg-white">
+    <h1 className="bg-slate-900 rounded-b-[2rem] pt-10 pb-6 px-6 text-white text-3xl">События</h1>
+    <EventsView />
+  </div>
+);
 
-    return (
-        <div className="min-h-full bg-white">
-            <div className="bg-slate-900 -mx-0 pt-10 pb-4 px-6 rounded-b-[2rem] text-white relative mb-2">
-                <h1 className="text-3xl font-normal mb-6">Сообщество</h1>
-                
-                <div className="flex p-1 bg-slate-800 rounded-xl relative z-10">
-                    <button 
-                        onClick={() => setView('events')}
-                        className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${view === 'events' ? 'bg-white text-slate-900 shadow-md' : 'text-slate-400 hover:text-white'}`}
-                    >
-                        События
-                    </button>
-                    <button 
-                         onClick={() => setView('posts')}
-                        className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${view === 'posts' ? 'bg-white text-slate-900 shadow-md' : 'text-slate-400 hover:text-white'}`}
-                    >
-                        Лента
-                    </button>
-                </div>
-            </div>
-
-            {view === 'events' ? (
-                <EventsView />
-            ) : (
-                <div className="p-4 pb-24 text-center mt-10">
-                    <Lightbulb className="w-16 h-16 mx-auto mb-4 text-slate-300" />
-                    <h3 className="text-lg font-bold text-slate-700">Лента новостей</h3>
-                    <p className="text-slate-500 text-sm">Здесь будут посты коллег. Раздел в разработке.</p>
-                </div>
-            )}
-        </div>
-    );
+const demoUser: Partial<User> = {
+  id: 'me',
+  name: 'Исследователь',
+  avatar: demoAvatar('me'),
+  discipline: 'Биология',
+  city: 'Москва',
+  age: 25,
+  isOnline: true,
 };
 
 export default function App() {
@@ -220,17 +171,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<MainTab>(MainTab.RESEARCHERS);
   const [directChatId, setDirectChatId] = useState<string | null>(null);
   
-  // New: Global Current User State
-  const [currentUser, setCurrentUser] = useState<Partial<User>>({
-      id: 'me',
-      name: 'Исследователь',
-      avatar: 'https://picsum.photos/seed/me/400/400',
-      discipline: 'Биология',
-      city: 'Москва',
-      age: 25,
-      isOnline: true,
-  });
+  const [currentUser, setCurrentUser] = useState<Partial<User>>(demoUser);
 
+  const [threads, setThreads] = useState<Record<string, Message[]>>({});
   const [likedUsers, setLikedUsers] = useState<string[]>([]);
 
   const handleStartChat = (userId: string) => {
@@ -262,13 +205,13 @@ export default function App() {
   const renderContent = () => {
     switch (screen) {
       case AppScreen.LANDING:
-        return <LandingPage onLogin={() => setScreen(AppScreen.LOGIN)} onRegister={() => setScreen(AppScreen.TUTORIAL)} />;
+        return <LandingPage onDemo={handleLoginSuccess} onLogin={() => setScreen(AppScreen.LOGIN)} onRegister={() => setScreen(AppScreen.TUTORIAL)} />;
       case AppScreen.TUTORIAL:
         return <TutorialView onComplete={() => setScreen(AppScreen.BASIC_REGISTER)} />;
       case AppScreen.BASIC_REGISTER:
-        return <BasicRegister onBack={() => setScreen(AppScreen.LANDING)} onNext={() => setScreen(AppScreen.REGISTER)} />;
+        return <BasicRegister onLogin={() => setScreen(AppScreen.LOGIN)} onBack={() => setScreen(AppScreen.LANDING)} onNext={() => setScreen(AppScreen.REGISTER)} />;
       case AppScreen.LOGIN:
-        return <LoginPage onBack={() => setScreen(AppScreen.LANDING)} onLoginSuccess={handleLoginSuccess} />;
+        return <LoginPage onRegister={() => setScreen(AppScreen.BASIC_REGISTER)} onBack={() => setScreen(AppScreen.LANDING)} onLoginSuccess={handleLoginSuccess} />;
       case AppScreen.REGISTER:
         return <RegistrationFlow onBack={() => setScreen(AppScreen.BASIC_REGISTER)} onComplete={handleRegistrationComplete} />;
       case AppScreen.MAIN:
@@ -276,18 +219,26 @@ export default function App() {
           <div className="min-h-screen bg-white">
             <div className="h-full">
               {activeTab === MainTab.RESEARCHERS && (
-                <ResearchersView 
+                <ResearchersView
+                    currentAvatar={currentUser.avatar}
                     onChatStart={handleStartChat} 
                     likedUsers={likedUsers}
                     onToggleLike={toggleLike}
                 />
               )}
-              {activeTab === MainTab.CHATS && <ChatView initialChatId={directChatId} onBack={() => setActiveTab(MainTab.RESEARCHERS)} />}
+              {activeTab === MainTab.CHATS && <ChatView initialChatId={directChatId} threads={threads}
+                onSend={(id, message) => setThreads(prev => ({ ...prev, [id]: [...(prev[id] ?? []), message] }))} onBack={() => setActiveTab(MainTab.RESEARCHERS)} />}
               {activeTab === MainTab.COMMUNITY && <CommunityView />}
               {activeTab === MainTab.PROFILE && (
                 <ProfileView 
                     currentUser={currentUser as User}
-                    onLogout={() => setScreen(AppScreen.LANDING)} 
+                    onSave={setCurrentUser}
+                    onLogout={() => {
+                      setThreads({});
+                      setLikedUsers([]);
+                      setCurrentUser(demoUser);
+                      setScreen(AppScreen.LANDING);
+                    }}
                     likedUsers={likedUsers}
                     onChatStart={handleStartChat}
                 />
@@ -299,25 +250,25 @@ export default function App() {
                 onClick={() => setActiveTab(MainTab.RESEARCHERS)} 
                 className={`p-2 rounded-full transition-colors ${activeTab === MainTab.RESEARCHERS ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-slate-800'}`}
               >
-                <Home size={24} />
+                <Home size={24} /><span className="sr-only">Исследователи</span>
               </button>
               <button 
                  onClick={() => { setDirectChatId(null); setActiveTab(MainTab.CHATS); }} 
                  className={`p-2 rounded-full transition-colors ${activeTab === MainTab.CHATS ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-slate-800'}`}
               >
-                <MessageCircle size={24} />
+                <MessageCircle size={24} /><span className="sr-only">Сообщения</span>
               </button>
               <button 
                  onClick={() => setActiveTab(MainTab.COMMUNITY)} 
                  className={`p-2 rounded-full transition-colors ${activeTab === MainTab.COMMUNITY ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-slate-800'}`}
               >
-                <Lightbulb size={24} />
+                <Lightbulb size={24} /><span className="sr-only">Сообщество</span>
               </button>
               <button 
                  onClick={() => setActiveTab(MainTab.PROFILE)} 
                  className={`p-2 rounded-full transition-colors ${activeTab === MainTab.PROFILE ? 'bg-orange-600 text-white shadow-lg shadow-orange-200' : 'text-slate-800'}`}
               >
-                <UserIcon size={24} />
+                <UserIcon size={24} /><span className="sr-only">Профиль</span>
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 ﻿import { FastifyPluginAsync } from "fastify";
 import { z } from "zod";
-import { hashPassword, verifyPassword } from "../utils/password";
+import { hashPassword, verifyPassword } from "../utils/password.js";
 
 const registerSchema = z.object({
   email: z.string().email(),

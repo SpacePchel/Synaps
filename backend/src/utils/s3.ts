@@ -2,7 +2,7 @@
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import crypto from "crypto";
 import path from "path";
-import { config } from "../config";
+import { config } from "../config.js";
 
 export const s3 = new S3Client({
   endpoint: config.s3.endpoint,

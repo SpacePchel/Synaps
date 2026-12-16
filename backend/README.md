@@ -1,34 +1,55 @@
-﻿# Synapsis Backend
+[← К кейсу](../README.md) · [Архитектура](../docs/architecture.md)
 
-## Setup
-1. Copy `.env.example` to `.env` and fill values.
-2. Install deps:
-   `npm install`
-3. Run Prisma:
-   `npm run prisma:generate`
-   `npm run prisma:migrate`
-4. Start dev server:
-   `npm run dev`
+# Синапс · HTTP API
 
-## Docker
-- Build: `docker build -t synapsis-backend ./backend`
-- Run: `docker run -p 4000:4000 --env-file ./backend/.env synapsis-backend`
+Fastify 4, TypeScript, Prisma 5 и PostgreSQL. Сервер проверяет данные через Zod, хеширует пароли с помощью bcryptjs и выдаёт JWT. Веб-демо работает независимо.
 
-## API (MVP)
-- `POST /auth/register`
-- `POST /auth/login`
-- `GET /me`
-- `PUT /me`
-- `PUT /me/profile`
-- `GET /users`
-- `GET /users/:id`
-- `GET /likes`
-- `POST /likes/:targetUserId`
-- `GET /chats`
-- `POST /chats/:userId`
-- `GET /chats/:chatId/messages`
-- `POST /chats/:chatId/messages`
-- `GET /events`
-- `POST /events`
-- `POST /events/:id/join`
-- `POST /uploads/avatar`
+## Проверка с временной базой
+
+Понадобятся Node.js, npm, Python 3 и утилиты PostgreSQL `initdb` и `pg_ctl`. Команды выполняются из каталога `backend` от обычного пользователя.
+
+```sh
+npm ci --ignore-scripts
+npm run prisma:generate
+npm run build
+```
+
+Если утилиты PostgreSQL не находятся в PATH, укажите каталог с ними в переменной `PG_BIN`. Пример для PowerShell при стандартной установке PostgreSQL 17 на Windows.
+
+```powershell
+$env:PG_BIN = 'C:\Program Files\PostgreSQL\17\bin'
+python scripts/check-local.py
+```
+
+Если обе утилиты уже доступны в PATH, достаточно `python scripts/check-local.py`.
+
+[Скрипт](scripts/check-local.py) создаёт временный кластер с отдельным паролем, выбирает локальные порты и передаёт дочерним процессам свой `DATABASE_URL`. Он применяет схему к пустой базе, запускает `dist/index.js`, проверяет `GET /health` и выполняет HTTP-запросы от двух пользователей. При завершении останавливает процессы и убирает каталог тестовой базы. Рабочий `.env` и облачные ключи для теста не нужны.
+
+| Сценарий | Что проверяет тест |
+| --- | --- |
+| Регистрация и вход | Идентификаторы аккаунтов при регистрации и повторном входе совпадают. |
+| Анкета | Фильтр по биологии возвращает нужный профиль. В публичной карточке отсутствуют почта, телефон и дата рождения. |
+| Аватар | API формирует подписанный URL на пять минут для тестового адреса. Скрипт не загружает файл. |
+| Избранное и чат | Контакт попадает в избранное. Оба участника получают общий чат, отправляют и читают два сообщения. |
+| Мероприятие | После записи счётчик меняется с 0 на 1, после отмены возвращается к 0. |
+
+Проверено на Windows с Node.js 22.22.2, npm 10.9.7, Python 3.11.9 и PostgreSQL 17.12. При установке npm предупреждает о `fast-jwt@3.3.3`. Зависимость декларирует Node.js `>=16 <22`. Тесты на указанной версии Node.js прошли. Перед новым развёртыванием стоит обновить стек аутентификации и повторить проверку на поддерживаемой версии Node.js.
+
+## Самостоятельный запуск API
+
+1. Создайте отдельную пустую базу для разработки. Скопируйте [пример конфигурации](.env.example) в `backend/.env`. Задайте `DATABASE_URL`, случайный `JWT_SECRET`, `PORT` и все значения `S3_*`. [Проверка конфигурации](src/config.ts) требует их при запуске. Реальные ключи храните вне репозитория.
+2. Выполните установку, генерацию Prisma Client и сборку из предыдущего раздела.
+3. Только для новой локальной базы выполните `npx prisma db push`. Затем запустите `node --env-file=.env dist/index.js`. По умолчанию сервер доступен на `127.0.0.1:4000`. Запрос `GET /health` должен вернуть `{"ok":true}`.
+
+## Маршруты
+
+| Модуль | Маршруты |
+| --- | --- |
+| [Вход](src/routes/auth.ts) | `POST /auth/register`, `POST /auth/login` |
+| [Анкета и поиск](src/routes/users.ts) | `GET /users`, `GET /users/:id`, `GET /me`, `PUT /me`, `PUT /me/profile` |
+| [Избранное](src/routes/users.ts) | `GET /likes`, `POST /likes/:targetUserId` |
+| [Переписка](src/routes/chats.ts) | `GET /chats`, `POST /chats/:userId`, `GET /chats/:chatId/messages`, `POST /chats/:chatId/messages` |
+| [События](src/routes/events.ts) | `GET /events`, `POST /events`, `POST /events/:id/join` |
+| [Аватар](src/routes/uploads.ts) | `POST /uploads/avatar` |
+
+Для защищённых запросов передайте `Authorization: Bearer <token>`. Повторный `POST` для избранного или участия переключает состояние. Повтор запроса после обрыва связи может отменить действие.

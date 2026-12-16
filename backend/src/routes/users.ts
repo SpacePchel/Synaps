@@ -18,11 +18,21 @@ const updateProfileSchema = z.object({
   bio: z.string().optional()
 });
 
+const publicProfile = {
+  id: true, nickname: true, avatarUrl: true,
+  profile: {
+    select: {
+      name: true, city: true, discipline: true, specialization: true,
+      degree: true, title: true, bio: true
+    }
+  }
+} as const;
+
 export const userRoutes: FastifyPluginAsync = async (app) => {
   app.get("/me", { preHandler: app.authenticate }, async (request: any) => {
     const user = await app.prisma.user.findUnique({
       where: { id: request.user.userId },
-      include: { profile: true }
+      select: { ...publicProfile, email: true, phone: true, profile: true }
     });
 
     return { user };
@@ -39,6 +49,7 @@ export const userRoutes: FastifyPluginAsync = async (app) => {
     }
 
     const user = await app.prisma.user.update({
+      select: { id: true, nickname: true, avatarUrl: true },
       where: { id: request.user.userId },
       data: {
         nickname: body.nickname,
@@ -84,7 +95,7 @@ export const userRoutes: FastifyPluginAsync = async (app) => {
 
     const users = await app.prisma.user.findMany({
       where,
-      include: { profile: true }
+      select: publicProfile
     });
 
     return { users };
@@ -93,7 +104,7 @@ export const userRoutes: FastifyPluginAsync = async (app) => {
   app.get("/users/:id", async (request: any, reply) => {
     const user = await app.prisma.user.findUnique({
       where: { id: request.params.id },
-      include: { profile: true }
+      select: publicProfile
     });
 
     if (!user) return reply.notFound();

@@ -1,16 +1,16 @@
 import React, { useState } from 'react';
-import { Search, MapPin, Heart, SlidersHorizontal, X, ArrowLeft, MessageCircle, UserPlus, Home } from 'lucide-react';
+import { Search, MapPin, Heart, SlidersHorizontal, X, ArrowLeft, MessageCircle } from 'lucide-react';
 import { User } from '../../types';
 import { MOCK_USERS, DISCIPLINES, SCIENCE_SPECIALIZATIONS } from '../../constants';
-import { Button } from '../ui/Button';
 
 interface ResearchersViewProps {
+  currentAvatar?: string;
   onChatStart: (userId: string) => void;
   likedUsers: string[];
   onToggleLike: (userId: string) => void;
 }
 
-export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, likedUsers, onToggleLike }) => {
+export const ResearchersView: React.FC<ResearchersViewProps> = ({ currentAvatar, onChatStart, likedUsers, onToggleLike }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [showFilters, setShowFilters] = useState(false);
@@ -111,7 +111,7 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
         <div className="relative h-96">
             <img src={selectedUser.avatar} alt={selectedUser.name} className="w-full h-full object-cover" />
             <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-start bg-gradient-to-b from-black/50 to-transparent">
-                 <button onClick={() => setSelectedUser(null)} className="p-2 bg-orange-600 rounded-full text-white">
+                 <button aria-label="Закрыть профиль" onClick={() => setSelectedUser(null)} className="p-2 bg-orange-600 rounded-full text-white">
                     <ArrowLeft size={24} />
                  </button>
                  <div className="flex gap-2">
@@ -120,6 +120,7 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
                         <span className="text-white text-sm">{selectedUser.isOnline ? 'онлайн' : 'оффлайн'}</span>
                     </div>
                     <button 
+                        aria-label="В избранное" aria-pressed={isLiked}
                         onClick={(e) => handleLike(e, selectedUser.id)}
                         className={`p-2 rounded-full text-white transition-colors ${isLiked ? 'bg-red-500' : 'bg-orange-600'}`}
                     >
@@ -127,38 +128,39 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
                     </button>
                  </div>
             </div>
-            <div className="absolute bottom-0 left-0 w-full p-6 bg-gradient-to-t from-black/80 to-transparent text-white">
-                <div className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-lg text-sm mb-2 mr-2">
-                   <MapPin className="inline w-3 h-3 mr-1" /> {selectedUser.city}
+            <div className="absolute bottom-0 left-0 w-full px-5 pb-8 pt-24 bg-gradient-to-t from-black/90 via-black/50 to-transparent text-white">
+                <h1 className="text-[clamp(22px,6.8vw,30px)] leading-tight font-bold tracking-tight">
+                  {selectedUser.name}<span className="font-normal">, {selectedUser.age}</span>
+                </h1>
+                <div className="flex flex-wrap gap-2 mt-2 text-xs">
+                  <span className="flex items-center gap-1 px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-lg">
+                    <MapPin size={12} /> {selectedUser.city}
+                  </span>
+                  {selectedUser.university && (
+                    <span className="px-2.5 py-1 bg-white/20 backdrop-blur-md rounded-lg">
+                      {selectedUser.university}
+                    </span>
+                  )}
                 </div>
-                {selectedUser.university && (
-                  <div className="inline-block px-3 py-1 bg-white/20 backdrop-blur-md rounded-lg text-sm mb-2">
-                    {selectedUser.university}
-                  </div>
-                )}
-                <h1 className="text-4xl font-bold">{selectedUser.name}</h1>
-                <div className="text-3xl font-light">{selectedUser.age}</div>
             </div>
             <div className="absolute -bottom-6 right-6 flex gap-2">
-                <button onClick={() => onChatStart(selectedUser.id)} className="w-14 h-14 bg-orange-600 rounded-full flex items-center justify-center text-white shadow-lg z-10">
+                <button aria-label="Написать сообщение" onClick={() => onChatStart(selectedUser.id)} className="w-14 h-14 bg-orange-600 rounded-full flex items-center justify-center text-white shadow-lg z-10">
                     <MessageCircle size={28} />
                 </button>
-                 <button className="w-14 h-14 bg-orange-600 rounded-full flex items-center justify-center text-white shadow-lg z-10">
-                    <UserPlus size={28} />
-                </button>
+
             </div>
         </div>
 
         <div className="mt-8 px-6 pb-24">
             <section className="mb-6">
                 <h3 className="text-2xl font-bold mb-3">Научные интересы</h3>
-                <div className="grid grid-cols-[120px_1fr] gap-2 text-sm">
+                <div className="grid grid-cols-[108px_minmax(0,1fr)] gap-2 text-sm">
                     <span className="text-slate-500">Сфера</span>
                     <div><span className="bg-slate-800 text-white px-3 py-1 rounded-lg inline-block">{selectedUser.discipline}</span></div>
                     <span className="text-slate-500 mt-2">Направление</span>
                     <div className="flex flex-wrap gap-2 mt-2">
                          <span className="bg-slate-800 text-white px-3 py-1 rounded-lg">{selectedUser.specialization}</span>
-                         <span className="bg-slate-800 text-white px-3 py-1 rounded-lg">Молекулярная биология</span>
+                         {selectedUser.id === '1' && <span className="bg-slate-800 text-white px-3 py-1 rounded-lg">Молекулярная биология</span>}
                     </div>
                 </div>
             </section>
@@ -166,11 +168,9 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
             <section className="mb-6">
                 <h3 className="text-2xl font-bold mb-3">Зачем я здесь</h3>
                 <p className="text-slate-700 text-sm leading-relaxed mb-2">
-                    Готова рецензировать статьи по биологии, биохимии и генетике.
+                    {selectedUser.id === '1' ? 'Готова рецензировать статьи по биологии, биохимии и генетике.' : 'Ищу коллег для обсуждения исследований и совместных проектов.'}
                 </p>
-                <p className="text-slate-700 text-sm leading-relaxed">
-                    Заинтересована в научной коллаборации и междисциплинарных проектах.
-                </p>
+
             </section>
 
             <section className="mb-6">
@@ -180,14 +180,6 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
                 </p>
             </section>
 
-             <section>
-                <h3 className="text-2xl font-bold mb-3">Фото</h3>
-                <div className="grid grid-cols-3 gap-2">
-                    {[1,2,3,4,5,6].map(i => (
-                        <div key={i} className="aspect-square bg-slate-400 rounded-lg"></div>
-                    ))}
-                </div>
-            </section>
         </div>
       </div>
     );
@@ -361,16 +353,17 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
             </div>
          ) : (
              <div className="flex justify-between items-center mb-6 h-10 animate-in fade-in duration-200">
-                 <h1 className="text-3xl font-normal">Исследователи</h1>
+                 <h1 className="text-[clamp(21px,7vw,30px)] font-normal">Исследователи</h1>
                  <div className="flex gap-2">
                      <button 
+                        aria-label="Поиск исследователей"
                         onClick={() => setIsSearchOpen(true)}
                         className="w-10 h-10 bg-white rounded-full text-slate-900 flex items-center justify-center hover:bg-slate-200 transition-colors"
                      >
                         <Search size={20} />
                      </button>
                      <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white">
-                         <img src="https://picsum.photos/seed/me/100/100" className="w-full h-full object-cover" />
+                         <img src={currentAvatar} alt="Мой профиль" className="w-full h-full object-cover" />
                      </div>
                  </div>
              </div>
@@ -380,14 +373,14 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
       {/* Quick Filters */}
       <div className="flex gap-3 overflow-x-auto pb-4 no-scrollbar mb-2">
         <button 
-            onClick={openFilters}
+            aria-label="Фильтры" onClick={openFilters}
             className={`w-12 h-12 flex-shrink-0 rounded-full border flex items-center justify-center hover:bg-slate-50 ${activeFilters.length > 0 ? 'bg-slate-800 text-white border-slate-800' : 'border-slate-300 text-slate-600'}`}
         >
             <SlidersHorizontal size={20} />
         </button>
         {DISCIPLINES.slice(0, 4).map(d => (
               <button 
-              key={d} 
+              key={d} aria-pressed={activeFilters.includes(d)}
               onClick={() => {
                 if (activeFilters.includes(d)) {
                   setActiveFilters(activeFilters.filter(f => f !== d));
@@ -410,7 +403,7 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
         {filteredUsers.length === 0 ? (
           <div className="text-center py-10 text-slate-500">
              <p>Пользователи не найдены.</p>
-             <button onClick={() => { setActiveFilters([]); setActiveSpecializations([]); setSearchTerm(''); }} className="text-orange-600 font-bold mt-2">Сбросить фильтры и поиск</button>
+             <button onClick={() => { setActiveFilters([]); setActiveSpecializations([]); setSearchTerm(''); setActiveGender('any'); setActiveEducation('any'); setActiveDegree('any'); setActiveTitle('any'); }} className="text-orange-600 font-bold mt-2">Сбросить фильтры и поиск</button>
           </div>
         ) : (
           filteredUsers.map(user => {
@@ -429,9 +422,10 @@ export const ResearchersView: React.FC<ResearchersViewProps> = ({ onChatStart, l
                           </div>
                           <h3 className="text-lg font-bold text-slate-900">{user.name}, {user.age}</h3>
                           <p className="text-xs text-slate-500">{user.discipline} | {user.bio?.slice(0, 30)}...</p>
-                          <p className="text-xs text-slate-400 mt-1">{user.university || 'Университет не указан'}</p>
+                          <p className="text-xs text-slate-500 mt-1">{user.university || 'Университет не указан'}</p>
                       </div>
                       <button 
+                        aria-label="В избранное" aria-pressed={isLiked}
                         onClick={(e) => handleLike(e, user.id)}
                         className={`transition-colors p-1 -mr-2 -mt-2 ${isLiked ? 'text-red-500' : 'text-slate-300 hover:text-red-400'}`}
                       >

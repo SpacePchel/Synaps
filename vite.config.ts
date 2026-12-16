@@ -1,14 +1,2 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-
-// https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    host: true,
-    allowedHosts: [
-      '.ngrok-free.app',
-      '.loca.lt',
-    ],
-  },
-})
+// Keep the default Vite entry point consistent with the npm scripts.
+export { default } from './vite.config.mjs';

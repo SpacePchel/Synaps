@@ -1,8 +1,5 @@
 {
-  "name": "ScienceConnect",
-  "description": "A networking application for scientists to connect, collaborate, and date.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ]
+  "name": "Синапс · Cinaps",
+  "description": "Демонстрация поиска научных коллег, профилей и личных диалогов на учебных данных.",
+  "requestFramePermissions": []
 }

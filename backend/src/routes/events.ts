@@ -14,7 +14,7 @@ export const eventRoutes: FastifyPluginAsync = async (app) => {
   app.get("/events", async () => {
     const events = await app.prisma.event.findMany({
       orderBy: { date: "asc" },
-      include: { organizer: true }
+      include: { organizer: { select: { id: true, nickname: true, avatarUrl: true } } }
     });
 
     return { events };

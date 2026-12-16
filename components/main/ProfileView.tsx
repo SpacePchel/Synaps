@@ -1,7 +1,7 @@
 
 import React, { useState, useRef } from 'react';
 // Rename User icon to UserIcon to avoid naming conflict with User interface
-import { User as UserIcon, ClipboardList, Heart, Settings, MessageSquare, ChevronRight, ArrowLeft, Camera, FileText, MapPin, Award, GraduationCap } from 'lucide-react';
+import { User as UserIcon, ClipboardList, Heart, MessageSquare, ChevronRight, ArrowLeft, Camera, MapPin } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { MOCK_USERS, DISCIPLINES, SCIENCE_SPECIALIZATIONS } from '../../constants';
@@ -10,12 +10,13 @@ import { User } from '../../types';
 
 interface ProfileViewProps {
   currentUser: User;
+  onSave: (user: User) => void;
   onLogout: () => void;
   likedUsers: string[];
   onChatStart: (userId: string) => void;
 }
 
-export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout, likedUsers, onChatStart }) => {
+export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onSave, onLogout, likedUsers, onChatStart }) => {
   const [currentView, setCurrentView] = useState<'menu' | 'favorites' | 'account' | 'questionnaire'>('menu');
   const [userData, setUserData] = useState({ ...currentUser });
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -24,6 +25,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
     : [];
 
   const favoriteUsers = MOCK_USERS.filter(u => likedUsers.includes(u.id));
+
+  const save = () => {
+    onSave(userData);
+    setCurrentView('menu');
+  };
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -69,9 +75,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
                   </div>
               </div>
               <div className="space-y-4">
-                  <Input label="Имя" value={userData.name} onChange={(e) => setUserData({...userData, name: e.target.value})} />
+                  <Input label="Имя" aria-label="Имя" value={userData.name} onChange={(e) => setUserData({...userData, name: e.target.value})} />
                   <Input label="Город" value={userData.city} onChange={(e) => setUserData({...userData, city: e.target.value})} />
-                  <Button fullWidth onClick={() => setCurrentView('menu')}>Сохранить изменения</Button>
+                  <Button fullWidth onClick={save}>Сохранить изменения</Button>
               </div>
           </div>
         </div>
@@ -112,7 +118,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
                 </div>
               </div>
             )}
-            <Button fullWidth onClick={() => setCurrentView('menu')}>Сохранить анкету</Button>
+            <Button fullWidth onClick={save}>Сохранить анкету</Button>
         </div>
       </div>
     );
@@ -127,10 +133,11 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
           </div>
           <div className="px-4 space-y-4">
               {favoriteUsers.length === 0 ? <p className="text-center text-slate-400 py-20">Пока никого нет</p> : favoriteUsers.map(u => (
-                  <div key={u.id} className="p-4 bg-slate-50 rounded-2xl flex gap-4 items-center">
+                  <button key={u.id} onClick={() => onChatStart(u.id)} className="p-4 bg-slate-50 rounded-2xl flex gap-4 items-center w-full text-left">
                       <img src={u.avatar} className="w-16 h-16 rounded-xl object-cover" alt={u.name} />
                       <div><h3 className="font-bold">{u.name}</h3><p className="text-xs text-slate-500">{u.discipline}</p></div>
-                  </div>
+                      <MessageSquare className="ml-auto" size={18} />
+                  </button>
               ))}
           </div>
       </div>
@@ -144,7 +151,7 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
       </div>
       <div className="px-6 relative -mt-32">
          <div className="bg-slate-100 rounded-3xl p-6 flex items-center gap-4 mb-8 shadow-sm">
-             <img src={userData.avatar || 'https://via.placeholder.com/150'} className="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-md" alt="Avatar" />
+             <img src={userData.avatar || currentUser.avatar} className="w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-md" alt="Avatar" />
              <div className="flex-1">
                  <h2 className="text-xl font-bold text-slate-900">{userData.name}, {userData.age}</h2>
                  <p className="text-slate-500 text-sm">{userData.discipline}</p>
@@ -157,8 +164,6 @@ export const ProfileView: React.FC<ProfileViewProps> = ({ currentUser, onLogout,
             <MenuItem icon={<UserIcon size={20} />} label="Данные аккаунта" onClick={() => setCurrentView('account')} />
             <MenuItem icon={<ClipboardList size={20} />} label="Моя анкета" onClick={() => setCurrentView('questionnaire')} />
             <MenuItem icon={<Heart size={20} />} label="Избранное" onClick={() => setCurrentView('favorites')} />
-            <MenuItem icon={<Settings size={20} />} label="Настройки" />
-            <MenuItem icon={<MessageSquare size={20} />} label="Поддержка" />
          </div>
          <div className="mt-8 text-center">
              <button onClick={onLogout} className="text-slate-400 underline text-sm hover:text-orange-600">Выйти из аккаунта</button>

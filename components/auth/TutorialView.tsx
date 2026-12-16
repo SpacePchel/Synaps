@@ -16,11 +16,11 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ onComplete }) => {
     },
     {
       title: "Обсуждайте и сотрудничайте",
-      description: "Публикуйте идеи, получайте обратную связь и решайте научные задачи вместе."
+      description: "Откройте профиль коллеги и предложите обсудить исследование в личном сообщении."
     },
     {
       title: "Расскажите о себе миру науки",
-      description: "Заполните анкету после регистрации, чтобы коммуникация была эффективнее.\n\nВ анкете 5 обязательных шага."
+      description: "Заполните короткую анкету, выберите дисциплину и при желании добавьте иллюстрацию."
     }
   ];
 
@@ -43,7 +43,7 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ onComplete }) => {
       {/* Background Image Layer */}
       <div className="absolute inset-0 z-0">
          <img 
-            src="https://images.unsplash.com/photo-1579546929518-9e396f3cc809?q=80&w=2670&auto=format&fit=crop" 
+            src="./login2_bg.png"
             alt="Background" 
             className="w-full h-full object-cover opacity-80"
         />
@@ -68,7 +68,7 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ onComplete }) => {
             {step < slides.length - 1 ? (
                 <div className="flex items-center justify-between w-full px-4">
                     <button 
-                        onClick={handlePrev} 
+                        onClick={handlePrev} aria-label="Назад" disabled={step === 0}
                         className={`p-2 transition-all hover:bg-black/5 rounded-full ${step === 0 ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
                     >
                         <ChevronLeft size={32} className="text-slate-800" strokeWidth={1} />
@@ -83,7 +83,7 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ onComplete }) => {
                         ))}
                     </div>
 
-                    <button onClick={handleNext} className="p-2 hover:bg-black/5 rounded-full transition-colors">
+                    <button aria-label="Далее" onClick={handleNext} className="p-2 hover:bg-black/5 rounded-full transition-colors">
                          <ChevronRight size={32} className="text-slate-800" strokeWidth={1} />
                     </button>
                 </div>
@@ -93,7 +93,7 @@ export const TutorialView: React.FC<TutorialViewProps> = ({ onComplete }) => {
                     onClick={onComplete}
                     className="bg-[#EA580C] hover:bg-[#C2410C] text-white text-lg font-semibold py-4 rounded-2xl shadow-lg shadow-orange-500/20 active:scale-[0.98] transition-all"
                 >
-                    Зарегистрироваться
+                    Создать демо-профиль
                 </Button>
             )}
         </div>

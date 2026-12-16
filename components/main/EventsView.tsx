@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search, MapPin, Calendar, Users, Plus, X, Clock, Tag } from 'lucide-react';
+import { Search, MapPin, Users, Plus, X, Clock } from 'lucide-react';
 import { ScientificEvent } from '../../types';
 import { MOCK_EVENTS, DISCIPLINES } from '../../constants';
 import { Button } from '../ui/Button';

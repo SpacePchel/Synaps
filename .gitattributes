@@ -1,0 +1,6 @@
+# Keep Vite's inline entry and the offline export consistent across platforms.
+index.html text eol=lf
+*.zip binary
+*.mp4 binary
+*.png binary
+*.jpg binary

@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { ChevronLeft, Plus, Image as ImageIcon } from 'lucide-react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { demoAvatar } from '../ui/demoAvatar';
 import { DISCIPLINES, SCIENCE_SPECIALIZATIONS } from '../../constants';
 import { User } from '../../types';
 
@@ -10,31 +11,19 @@ interface RegistrationFlowProps {
   onBack: () => void;
 }
 
-const STEP_TITLES = [
-  "", 
-  "О Вас",
-  "Дисциплина",
-  "Цели",
-  "Образование",
-  "Опыт работы",
-  "Публикации",
-  "Конференции",
-  "Степень",
-  "Фото"
-];
+const STEP_TITLES = ["", "О себе", "Дисциплина", "Фото"];
 
 export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({ onComplete, onBack }) => {
   const [step, setStep] = useState(1);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const totalSteps = 9;
+  const totalSteps = STEP_TITLES.length - 1;
 
   const [formData, setFormData] = useState<Partial<User & { 
-    gender: string, 
     goal: string, 
     birthDate: string
   }>>({
     name: '',
-    gender: '',
+    gender: undefined,
     birthDate: '',
     city: '',
     bio: '',
@@ -51,8 +40,9 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({ onComplete, 
     } else {
       onComplete({
         ...formData,
+        name: formData.name?.trim() || 'Исследователь',
         age: formData.birthDate ? new Date().getFullYear() - new Date(formData.birthDate).getFullYear() : 25,
-        avatar: formData.avatar || `https://picsum.photos/seed/${formData.name}/400/400`
+        avatar: formData.avatar || demoAvatar(formData.gender === 'female' ? 'me-female' : 'me')
       });
     }
   };
@@ -146,7 +136,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({ onComplete, 
             )}
           </div>
         );
-      case 9: // Photos
+      case 3: // Photos
         return (
           <div className="space-y-6 text-center">
             <h1 className="text-3xl font-bold text-slate-900 leading-tight">Добавьте фото профиля</h1>
@@ -176,7 +166,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({ onComplete, 
           </div>
         );
       default:
-        return <div className="py-20 text-center text-slate-400">Настройка шага {step}...</div>;
+        return null;
     }
   };
 
@@ -190,7 +180,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({ onComplete, 
       <div className="flex-1 bg-white rounded-t-[2.5rem] overflow-hidden flex flex-col relative">
          <div className="flex-1 overflow-y-auto p-6 pt-10 pb-4">{renderStepContent()}</div>
          <div className="p-6 pt-2 pb-8 bg-white shrink-0 z-10 border-t border-slate-50">
-            <Button onClick={handleNext} fullWidth className="py-4 text-lg font-semibold">{step === 9 ? 'Начать нетворкинг!' : 'Продолжить'}</Button>
+            <Button onClick={handleNext} fullWidth className="py-4 text-lg font-semibold">{step === totalSteps ? 'Открыть каталог' : 'Продолжить'}</Button>
          </div>
       </div>
     </div>
