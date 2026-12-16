@@ -1,12 +1,12 @@
-![Синапс. Поиск исследователей и профиль коллеги](docs/media/cover.png)
+[![Синапс. Поиск исследователей и профиль коллеги](docs/media/cover.png)](https://spacepchel.github.io/Synaps/)
 
 # Синапс · Cinaps
 
 **Кому отправить статью на рецензию?** Автору статьи о белках-шаперонах нужен коллега, который разбирается в теме и готов прочитать рукопись. В Синапсе оба условия можно проверить в профиле и сразу написать коллеге.
 
-**[Скачать демо для компьютера · ZIP](docs/Cinaps.zip?raw=true)** · [Видео с пояснениями · 31 с](docs/media/cinaps.mp4?raw=true) · [Архитектура и код](docs/architecture.md) · [Проверка API](backend/README.md)
+**[Открыть демо](https://spacepchel.github.io/Synaps/)** · [Видео · 31 с](https://spacepchel.github.io/Synaps/video/) · [Скачать ZIP](docs/Cinaps.zip?raw=true) · [Архитектура](docs/architecture.md) · [Проверка API](backend/README.md)
 
-Распакуйте архив, откройте `Cinaps.html` в браузере и нажмите **«Открыть демо»**. Интернет и регистрация не нужны.
+Нажмите **«Открыть демо»** на стартовом экране. Регистрация не нужна. Для работы без интернета распакуйте ZIP и откройте `Cinaps.html` в браузере.
 
 ## Мой вклад
 
@@ -55,3 +55,5 @@ npm test
 Проверено на Windows с Node.js 22.22.2, npm 10.9.7 и Chrome. При наличии Chrome можно пропустить установку Chromium и перед `npm test` задать в PowerShell `$env:PW_CHANNEL = "chrome"`.
 
 [Как устроены диалоги, что изменилось при восстановлении и где проходят границы проверки →](docs/architecture.md)
+
+[Другие проекты Владимира Федорченко →](https://github.com/SpacePchel/Portfolio)
